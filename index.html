@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Business Suite</title>
+    <style>
+        /* CSS: This controls how the app looks */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+        
+        /* Navigation Bar Styles */
+        nav {
+            background-color: #333;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+        nav button {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        nav button:hover {
+            background-color: #575757;
+        }
+        nav button.active {
+            background-color: #4CAF50;
+        }
+
+        /* Content Section Styles */
+        .container {
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            min-height: 400px;
+        }
+        
+        /* Hide all sections by default, we will show one via JavaScript */
+        .section {
+            display: none;
+        }
+        
+        /* Input and Button Styles */
+        input {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .action-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .action-btn:hover {
+            background-color: #45a049;
+        }
+
+        /* Inventory List Styles */
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            background: #eee;
+            margin: 5px 0;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <button class="tab-link active" onclick="openTab('home')">Home</button>
+        <button class="tab-link" onclick="openTab('calculator')">Calculator</button>
+        <button class="tab-link" onclick="openTab('inventory')">Inventory</button>
+    </nav>
+
+    <div class="container">
+        
+        <div id="home" class="section" style="display: block;">
+            <h1>Welcome to My Business</h1>
+            <p>We provide excellent services and high-quality products.</p>
+            <hr>
+            <h3>Contact Us</h3>
+            <p>Email: contact@mybusiness.com</p>
+            <p>Phone: (555) 123-4567</p>
+        </div>
+
+        <div id="calculator" class="section">
+            <h2>Profit Calculator</h2>
+            <p>Calculate your selling price based on cost and margin.</p>
+            
+            <label>Item Cost ($):</label>
+            <input type="number" id="costInput" placeholder="e.g., 50">
+            
+            <label>Desired Profit Margin (%):</label>
+            <input type="number" id="marginInput" placeholder="e.g., 20">
+            
+            <button class="action-btn" onclick="calculateProfit()">Calculate</button>
+            
+            <div style="margin-top: 20px; font-weight: bold;">
+                <p>Selling Price: <span id="priceResult">-</span></p>
+                <p>Total Profit: <span id="profitResult">-</span></p>
+            </div>
+        </div>
+
+        <div id="inventory" class="section">
+            <h2>Inventory Manager</h2>
+            <p>Track your stock levels.</p>
+            
+            <label>Product Name:</label>
+            <input type="text" id="itemName" placeholder="e.g., Red T-Shirt">
+            
+            <label>Quantity:</label>
+            <input type="number" id="itemQty" placeholder="e.g., 10">
+            
+            <button class="action-btn" onclick="addItem()">Add to Inventory</button>
+            
+            <h3>Current Stock:</h3>
+            <ul id="inventoryList">
+                </ul>
+        </div>
+
+    </div>
+
+    <script>
+        // JAVASCRIPT: This controls the logic
+        
+        // 1. Logic to switch tabs
+        function openTab(tabName) {
+            // Hide all sections
+            var sections = document.getElementsByClassName("section");
+            for (var i = 0; i < sections.length; i++) {
+                sections[i].style.display = "none";
+            }
+            // Remove 'active' class from buttons
+            var buttons = document.getElementsByClassName("tab-link");
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove("active");
+            }
+            // Show the specific tab and highlight button
+            document.getElementById(tabName).style.display = "block";
+            event.currentTarget.classList.add("active");
+        }
+
+        // 2. Logic for Calculator
+        function calculateProfit() {
+            var cost = parseFloat(document.getElementById('costInput').value);
+            var margin = parseFloat(document.getElementById('marginInput').value);
+
+            if (isNaN(cost) || isNaN(margin)) {
+                alert("Please enter valid numbers for cost and margin.");
+                return;
+            }
+
+            // Formula: Price = Cost / (1 - Margin%)
+            // Note: If margin is 20%, we divide by 0.80
+            // Alternatively simple markup: Cost + (Cost * Margin/100)
+            
+            // Let's use simple Markup for simplicity:
+            var profit = cost * (margin / 100);
+            var price = cost + profit;
+
+            document.getElementById('priceResult').innerText = "$" + price.toFixed(2);
+            document.getElementById('profitResult').innerText = "$" + profit.toFixed(2);
+        }
+
+        // 3. Logic for Inventory
+        function addItem() {
+            var name = document.getElementById('itemName').value;
+            var qty = document.getElementById('itemQty').value;
+
+            if (name === "" || qty === "") {
+                alert("Please fill in both fields.");
+                return;
+            }
+
+            // Create a new list item
+            var ul = document.getElementById("inventoryList");
+            var li = document.createElement("li");
+            li.innerHTML = "<strong>" + name + "</strong> <span>Qty: " + qty + "</span>";
+            
+            // Add it to the list
+            ul.appendChild(li);
+
+            // Clear inputs
+            document.getElementById('itemName').value = "";
+            document.getElementById('itemQty').value = "";
+        }
+    </script>
+
+</body>
+</html>
